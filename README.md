@@ -50,15 +50,17 @@ Postane, uçtan uca bir kurumsal mesajlaşma sistemidir. Kullanıcılar kayıt o
 
 | Giriş | Dashboard |
 | --- | --- |
-| ![Giriş](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+<img width="600" height="878" alt="Ekran görüntüsü 2026-12-12 172612" src="https://github.com/user-attachments/assets/655a0906-5c02-4a97-ab2e-d6818a071b23" />|<img width="1882" height="890" alt="Ekran görüntüsü 2026-12-12 220506" src="https://github.com/user-attachments/assets/2e26dce0-569b-4cdc-9ed9-1d78bd8e6040" />
 
-| Gelen Kutusu | Mesaj Detayı |
+
+| Gelen Kutusu | Mesaj Oluştur |
 | --- | --- |
-| ![Gelen Kutusu](docs/screenshots/inbox.png) | ![Detay](docs/screenshots/detail.png) |
+<img width="1902" height="892" alt="Ekran görüntüsü 2026-12-12 220540" src="https://github.com/user-attachments/assets/0f7b1276-03dd-4382-9443-be54f09265ee" />|<img width="1862" height="901" alt="Ekran görüntüsü 2026-12-12 220936" src="https://github.com/user-attachments/assets/c8b009af-68b7-4882-bee0-0968f6b3a579" />
+
 
 | Profil | Hata Sayfası |
 | --- | --- |
-| ![Profil](docs/screenshots/profile.png) | ![404](docs/screenshots/404.png) |
+<img width="1860" height="887" alt="Ekran görüntüsü 2026-12-12 220858" src="https://github.com/user-attachments/assets/d2dfa8ee-3688-4ff3-89bd-5f5e90e05873" />|<img width="1831" height="887" alt="Ekran görüntüsü 2026-12-12 221016" src="https://github.com/user-attachments/assets/e2b1cdfc-cb6d-47ac-b567-a8a80faa572b" />
 
 ## Kullanılan Teknolojiler
 
