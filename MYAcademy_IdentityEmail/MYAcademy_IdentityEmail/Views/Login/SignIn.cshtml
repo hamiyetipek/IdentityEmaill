@@ -1,0 +1,193 @@
+﻿@model UserLoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    ViewData["Subtitle"] = "Hesabınıza giriş yaparak mesajlarınıza ulaşın.";
+    Layout = "_AuthLayout";
+}
+
+@section Hero {
+    <style>
+        .panda {
+            display: block;
+            width: 140px;
+            height: auto;
+        }
+
+            /* Gözler: açıkken ve kapalıyken birbirine yumuşakça geçer */
+            .panda .eyes-open,
+            .panda .eyes-closed {
+                transition: opacity .18s ease;
+            }
+
+            .panda .eyes-closed {
+                opacity: 0;
+            }
+
+            .panda.is-closed .eyes-open {
+                opacity: 0;
+            }
+
+            .panda.is-closed .eyes-closed {
+                opacity: 1;
+            }
+
+            /* Gözler açıkken arada bir göz kırpar */
+            .panda .eyes-open {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: panda-blink 5s infinite;
+            }
+
+        @@keyframes panda-blink {
+            0%, 93%, 100% {
+                transform: scaleY(1);
+            }
+
+            96% {
+                transform: scaleY(0.1);
+            }
+        }
+
+        /* Kollar: normalde aşağıda saklı, şifre alanına odaklanınca yukarı çıkıp gözleri kapatır */
+        .panda .paw {
+            transform: translateY(125px);
+            transition: transform .38s cubic-bezier(.34, 1.4, .64, 1);
+        }
+
+        .panda .paw-right {
+            transition-delay: .05s;
+        }
+
+        .panda.is-closed .paw {
+            transform: translateY(0);
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            .panda .eyes-open {
+                animation: none;
+            }
+
+            .panda .eyes-open,
+            .panda .eyes-closed,
+            .panda .paw {
+                transition: none;
+            }
+        }
+    </style>
+
+    <svg id="panda" class="panda" viewBox="0 0 200 160" aria-hidden="true" focusable="false">
+        <!-- Kulaklar -->
+        <circle cx="46" cy="40" r="22" fill="#2A2925" />
+        <circle cx="154" cy="40" r="22" fill="#2A2925" />
+        <circle cx="46" cy="40" r="10" fill="#4F4C45" />
+        <circle cx="154" cy="40" r="10" fill="#4F4C45" />
+
+        <!-- Kafa -->
+        <ellipse cx="100" cy="92" rx="70" ry="62" fill="#FFFFFF" stroke="#E3DED3" stroke-width="2" />
+
+        <!-- Yanaklar -->
+        <circle cx="56" cy="114" r="9" fill="#F0C9AE" opacity=".55" />
+        <circle cx="144" cy="114" r="9" fill="#F0C9AE" opacity=".55" />
+
+        <!-- Göz çevreleri -->
+        <ellipse cx="72" cy="88" rx="17" ry="22" transform="rotate(25 72 88)" fill="#2A2925" />
+        <ellipse cx="128" cy="88" rx="17" ry="22" transform="rotate(-25 128 88)" fill="#2A2925" />
+
+        <!-- Açık gözler -->
+        <g class="eyes-open">
+            <circle cx="74" cy="86" r="8" fill="#FFFFFF" />
+            <circle cx="75" cy="87" r="4.2" fill="#2A2925" />
+            <circle cx="76.6" cy="85.2" r="1.4" fill="#FFFFFF" />
+
+            <circle cx="126" cy="86" r="8" fill="#FFFFFF" />
+            <circle cx="125" cy="87" r="4.2" fill="#2A2925" />
+            <circle cx="126.6" cy="85.2" r="1.4" fill="#FFFFFF" />
+        </g>
+
+        <!-- Kapalı gözler -->
+        <g class="eyes-closed" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round">
+            <path d="M65 88 Q74 96 83 88" />
+            <path d="M117 88 Q126 96 135 88" />
+        </g>
+
+        <!-- Burun ve ağız -->
+        <ellipse cx="100" cy="109" rx="9" ry="6.5" fill="#2A2925" />
+        <ellipse cx="97.5" cy="107" rx="2.6" ry="1.4" fill="#FFFFFF" opacity=".35" />
+        <path d="M100 115 V119 M100 119 Q94 126 88 121 M100 119 Q106 126 112 121"
+              fill="none" stroke="#2A2925" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Sol kol ve pati -->
+        <g class="paw paw-left">
+            <line x1="74" y1="92" x2="44" y2="205" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" />
+            <line x1="74" y1="92" x2="44" y2="205" stroke="#2A2925" stroke-width="30" stroke-linecap="round" />
+            <ellipse cx="74" cy="90" rx="23" ry="26" fill="#2A2925" stroke="#FFFFFF" stroke-width="3" />
+            <ellipse cx="74" cy="97" rx="9" ry="7.5" fill="#6B665D" />
+            <circle cx="63" cy="83" r="3.6" fill="#6B665D" />
+            <circle cx="74" cy="78" r="3.6" fill="#6B665D" />
+            <circle cx="85" cy="83" r="3.6" fill="#6B665D" />
+        </g>
+
+        <!-- Sağ kol ve pati -->
+        <g class="paw paw-right">
+            <line x1="126" y1="92" x2="156" y2="205" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" />
+            <line x1="126" y1="92" x2="156" y2="205" stroke="#2A2925" stroke-width="30" stroke-linecap="round" />
+            <ellipse cx="126" cy="90" rx="23" ry="26" fill="#2A2925" stroke="#FFFFFF" stroke-width="3" />
+            <ellipse cx="126" cy="97" rx="9" ry="7.5" fill="#6B665D" />
+            <circle cx="115" cy="83" r="3.6" fill="#6B665D" />
+            <circle cx="126" cy="78" r="3.6" fill="#6B665D" />
+            <circle cx="137" cy="83" r="3.6" fill="#6B665D" />
+        </g>
+    </svg>
+}
+
+<form asp-action="SignIn" method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label">Kullanıcı adı</label>
+        <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
+        <span asp-validation-for="Username" class="field-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-baseline">
+            <label asp-for="Password" class="form-label">Şifre</label>
+            <a asp-controller="Password" asp-action="ForgotPassword" class="link-button">Şifremi unuttum</a>
+        </div>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+
+    <div class="form-check mb-4">
+        <input asp-for="RememberMe" class="form-check-input" />
+        <label asp-for="RememberMe" class="form-check-label">Beni hatırla</label>
+    </div>
+
+    <button type="submit" class="btn-primary-app">
+        <i class="bi bi-box-arrow-in-right"></i>Giriş Yap
+    </button>
+</form>
+
+<p class="auth-switch">
+    Hesabınız yok mu? <a asp-controller="Register" asp-action="SignUp">Kayıt olun</a>
+</p>
+
+<script>
+    (function () {
+        const panda = document.getElementById('panda');
+        const password = document.getElementById('Password');
+        if (!panda || !password) return;
+
+        const closeEyes = () => panda.classList.add('is-closed');
+        const openEyes = () => panda.classList.remove('is-closed');
+
+        // Şifre alanına tıklayınca (ya da Tab ile gelince) kollar yukarı çıkar, gözler kapanır
+        password.addEventListener('focus', closeEyes);
+
+        // Başka bir yere tıklayınca (alan odağı kaybedince) kollar iner, gözler açılır
+        password.addEventListener('blur', openEyes);
+
+        // Sayfa açıldığında odak zaten şifre alanındaysa kapalı başlar
+        if (document.activeElement === password) closeEyes();
+    })();
+</script>

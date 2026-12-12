@@ -1,0 +1,114 @@
+﻿@model MYAcademy_IdentityEmail.Models.SidebarViewModel
+
+@functions {
+    private static string TagClass(string name) => name switch
+    {
+        "İş" => "tag-work",
+        "Kişisel" => "tag-personal",
+        "Önemli" => "tag-important",
+        "Eğitim" => "tag-education",
+        "Finans" => "tag-finance",
+        _ => "tag-other"
+    };
+}
+
+<aside class="app-sidebar" id="appSidebar">
+
+    <div class="sidebar-brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#4D7A5B" />
+            <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+            <path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="24.5" cy="9.5" r="3.5" fill="#F0C9AE" stroke="#4D7A5B" stroke-width="1.5" />
+        </svg>
+        <div class="sidebar-brand-name">
+            Postane
+            <span class="sidebar-brand-tagline">Kurumsal E-posta</span>
+        </div>
+    </div>
+
+    <div class="sidebar-compose">
+        <a asp-controller="Message" asp-action="CreateMessage" class="btn-compose">
+            <i class="bi bi-pencil-square"></i>
+            Yeni Mesaj
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-heading">Ana Menü</div>
+        <ul class="sidebar-menu">
+            <li>
+                <a asp-controller="Dashboard" asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")">
+                    <i class="bi bi-grid"></i>Dashboard
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Message" asp-action="Inbox" class="sidebar-link @(Model.CurrentAction == "Inbox" ? "active" : "")">
+                    <i class="bi bi-inbox"></i>Gelen Kutusu
+                    @if (Model.UnreadCount > 0)
+                    {
+                        <span class="sidebar-count">@Model.UnreadCount</span>
+                    }
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Message" asp-action="Sendbox" class="sidebar-link @(Model.CurrentAction == "Sendbox" ? "active" : "")">
+                    <i class="bi bi-send"></i>Gönderilenler
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Message" asp-action="Drafts" class="sidebar-link @(Model.CurrentAction == "Drafts" || Model.CurrentAction == "EditDraft" ? "active" : "")">
+                    <i class="bi bi-file-earmark-text"></i>Taslaklar
+                    @if (Model.DraftCount > 0)
+                    {
+                        <span class="sidebar-count">@Model.DraftCount</span>
+                    }
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Message" asp-action="Starred" class="sidebar-link @(Model.CurrentAction == "Starred" ? "active" : "")">
+                    <i class="bi bi-star"></i>Yıldızlı Mesajlar
+                    @if (Model.StarredCount > 0)
+                    {
+                        <span class="sidebar-count">@Model.StarredCount</span>
+                    }
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Message" asp-action="Trash" class="sidebar-link @(Model.CurrentAction == "Trash" ? "active" : "")">
+                    <i class="bi bi-trash3"></i>Çöp Kutusu
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-heading">Hesap</div>
+        <ul class="sidebar-menu">
+            <li>
+                <a asp-controller="Profile" asp-action="Index"
+                   class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Profile" ? "active" : "")">
+                    <i class="bi bi-person"></i>Profilim
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-heading">Etiketler</div>
+        <ul class="sidebar-menu">
+            @foreach (var label in Model.Labels)
+            {
+                <li>
+                    <a asp-controller="Message" asp-action="Label" asp-route-id="@label.Id"
+                       class="sidebar-link @(Model.CurrentAction == "Label" && Model.CurrentLabelId == label.Id ? "active" : "")">
+                        <i class="bi bi-tag-fill @TagClass(label.Name)"></i>@label.Name
+                        @if (label.Count > 0)
+                        {
+                            <span class="sidebar-count">@label.Count</span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>

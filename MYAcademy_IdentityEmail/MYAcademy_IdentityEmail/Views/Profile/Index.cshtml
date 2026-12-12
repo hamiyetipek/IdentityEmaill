@@ -1,0 +1,314 @@
+﻿@using MYAcademy_IdentityEmail.Helpers
+@model ProfilePageViewModel
+
+@{
+    ViewData["Title"] = "Profilim";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    var hasPhoto = !string.IsNullOrWhiteSpace(Model.ImageUrl);
+}
+
+<style>
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .profile-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .profile-card {
+        padding: 24px;
+    }
+
+        .profile-card h2 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+    .card-hint {
+        margin: 0 0 18px;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .profile-summary {
+        text-align: center;
+    }
+
+    .profile-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 112px;
+        height: 112px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: var(--peach-soft);
+        color: var(--peach-strong);
+        font-size: 34px;
+        font-weight: 600;
+    }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .profile-name {
+        font-size: 18px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-meta {
+        font-size: 13px;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+    }
+
+    .profile-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+        .profile-actions form {
+            margin: 0;
+        }
+
+    .btn-profile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 38px;
+        padding: 0 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--text-2);
+        font-size: 14px;
+        font-weight: 500;
+        transition: background-color .15s;
+    }
+
+        .btn-profile:hover {
+            background: var(--border-soft);
+        }
+
+        .btn-profile.is-primary {
+            border-color: transparent;
+            background: var(--sage-strong);
+            color: #fff;
+        }
+
+            .btn-profile.is-primary:hover {
+                background: var(--sage-hover);
+            }
+
+        .btn-profile.is-danger {
+            color: #9E4638;
+        }
+
+        .btn-profile.btn-inline {
+            width: auto;
+            padding: 0 20px;
+        }
+
+    .profile-field label {
+        margin-bottom: 5px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-2);
+    }
+
+    .profile-field .form-control {
+        height: 40px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+    }
+
+        .profile-field .form-control:focus {
+            border-color: var(--sage-strong);
+            box-shadow: 0 0 0 3px var(--sage-soft);
+        }
+
+        .profile-field .form-control[readonly] {
+            background: var(--surface-soft);
+            color: var(--text-muted);
+        }
+
+    .field-error {
+        display: block;
+        margin-top: 4px;
+        font-size: 12.5px;
+        color: var(--peach-strong);
+    }
+
+    @@media (max-width: 991.98px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="inbox-container">
+
+    @if (TempData["Success"] is string successMessage)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-check-circle"></i>
+            <span>@successMessage</span>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>@errorMessage</span>
+        </div>
+    }
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">Profilim</h1>
+            <p class="inbox-subtitle">Hesap bilgilerinizi, fotoğrafınızı ve şifrenizi yönetin.</p>
+        </div>
+    </div>
+
+    <div class="profile-grid">
+
+        <!-- Özet ve fotoğraf -->
+        <section class="inbox-panel profile-card profile-summary">
+            <div class="profile-avatar">
+                @if (hasPhoto)
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.FullName" />
+                }
+                else
+                {
+                    <span>@MailViewHelper.Initials(Model.FullName)</span>
+                }
+            </div>
+            <div class="profile-name">@Model.FullName</div>
+            <div class="profile-meta">@Model.Email</div>
+            <div class="profile-meta">@@@Model.UserName</div>
+
+            <div class="profile-actions">
+                <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data" id="photoForm">
+                    <input type="file" name="photo" id="photoInput" accept="image/png,image/jpeg,image/webp" hidden />
+                    <button type="button" class="btn-profile is-primary" id="photoPick">
+                        <i class="bi bi-camera"></i>Fotoğraf yükle
+                    </button>
+                </form>
+
+                @if (hasPhoto)
+                {
+                    <form asp-action="RemovePhoto" method="post">
+                        <button type="submit" class="btn-profile is-danger">
+                            <i class="bi bi-trash3"></i>Fotoğrafı kaldır
+                        </button>
+                    </form>
+                }
+            </div>
+            <p class="card-hint mt-3 mb-0">JPG, PNG veya WEBP, en fazla 2 MB.</p>
+        </section>
+
+        <div class="profile-stack">
+
+            <!-- Kişisel bilgiler -->
+            <section class="inbox-panel profile-card">
+                <h2>Kişisel bilgiler</h2>
+                <p class="card-hint">Ad ve soyadınızı güncelleyebilirsiniz. Kullanıcı adı ve e-posta değiştirilemez.</p>
+
+                <form asp-action="UpdateInfo" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6 profile-field">
+                            <label asp-for="Info.Name">Ad</label>
+                            <input asp-for="Info.Name" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Info.Name" class="field-error"></span>
+                        </div>
+                        <div class="col-md-6 profile-field">
+                            <label asp-for="Info.Surname">Soyad</label>
+                            <input asp-for="Info.Surname" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Info.Surname" class="field-error"></span>
+                        </div>
+                        <div class="col-md-6 profile-field">
+                            <label>Kullanıcı adı</label>
+                            <input class="form-control" value="@Model.UserName" readonly />
+                        </div>
+                        <div class="col-md-6 profile-field">
+                            <label>E-posta</label>
+                            <input class="form-control" value="@Model.Email" readonly />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-profile is-primary btn-inline mt-4">
+                        <i class="bi bi-check2"></i>Kaydet
+                    </button>
+                </form>
+            </section>
+
+            <!-- Şifre değiştir -->
+            <section class="inbox-panel profile-card">
+                <h2>Şifre değiştir</h2>
+                <p class="card-hint">En az 6 karakter; bir büyük harf, bir küçük harf ve bir rakam içermeli.</p>
+
+                <form asp-action="ChangePassword" method="post">
+                    <div class="row g-3">
+                        <div class="col-12 profile-field">
+                            <label asp-for="Password.CurrentPassword">Mevcut şifre</label>
+                            <input asp-for="Password.CurrentPassword" class="form-control" autocomplete="current-password" />
+                            <span asp-validation-for="Password.CurrentPassword" class="field-error"></span>
+                        </div>
+                        <div class="col-md-6 profile-field">
+                            <label asp-for="Password.NewPassword">Yeni şifre</label>
+                            <input asp-for="Password.NewPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password.NewPassword" class="field-error"></span>
+                        </div>
+                        <div class="col-md-6 profile-field">
+                            <label asp-for="Password.ConfirmNewPassword">Yeni şifre tekrar</label>
+                            <input asp-for="Password.ConfirmNewPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Password.ConfirmNewPassword" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-profile is-primary btn-inline mt-4">
+                        <i class="bi bi-key"></i>Şifreyi değiştir
+                    </button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script>
+    (function () {
+        const pick = document.getElementById('photoPick');
+        const input = document.getElementById('photoInput');
+        const form = document.getElementById('photoForm');
+
+        pick.addEventListener('click', () => input.click());
+
+        input.addEventListener('change', function () {
+            if (!input.files.length) return;
+            if (input.files[0].size > 2 * 1024 * 1024) {
+                alert('Fotoğraf en fazla 2 MB olabilir.');
+                input.value = '';
+                return;
+            }
+            form.submit();
+        });
+    })();
+</script>

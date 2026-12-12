@@ -1,0 +1,116 @@
+﻿@using System.Globalization
+@using MYAcademy_IdentityEmail.Helpers
+@using MYAcademy_IdentityEmail.Models
+@model MessageListPageViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var totalCount = Model.Items.Count;
+}
+
+<main class="inbox-container">
+
+    @if (TempData["Success"] is string successMessage)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-check-circle"></i>
+            <span>@successMessage</span>
+        </div>
+    }
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">
+                @Model.Title
+                <span class="inbox-stat"><span id="totalCount">@totalCount</span> taslak</span>
+            </h1>
+            <p class="inbox-subtitle">@Model.Subtitle</p>
+        </div>
+        <a asp-action="CreateMessage" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-pencil-square me-1"></i>Yeni Mesaj
+        </a>
+    </div>
+
+    <div class="inbox-filter-bar">
+        <div class="inbox-filters"></div>
+        <div class="inbox-search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="inboxSearch" placeholder="Alıcı, konu veya içerikte ara" aria-label="Taslaklarda ara">
+        </div>
+    </div>
+
+    <section class="inbox-panel">
+
+        <div class="inbox-toolbar" id="inboxToolbar">
+            <input class="form-check-input" type="checkbox" id="selectAll" data-bs-toggle="tooltip" data-bs-title="Tümünü seç" aria-label="Tümünü seç">
+
+            <span class="toolbar-divider"></span>
+
+            <button type="button" class="icon-btn bulk-action" data-bs-toggle="tooltip" data-bs-title="Taslağı sil" aria-label="Taslağı sil"
+                    data-bulk-url="@Url.Action("DeleteDrafts", "Message")"
+                    data-bulk-confirm="Seçili {n} taslak kalıcı olarak silinecek. Bu işlem geri alınamaz."
+                    data-bulk-confirm-button="Taslağı sil">
+                <i class="bi bi-trash3"></i>
+            </button>
+
+            <span class="selection-info" id="selectionInfo"></span>
+        </div>
+
+        <ul class="mail-list" id="mailList">
+            @foreach (var mail in Model.Items)
+            {
+                var hasReceiver = !string.IsNullOrWhiteSpace(mail.PersonEmail);
+                var subjectText = string.IsNullOrWhiteSpace(mail.Subject) ? "(Konu yok)" : mail.Subject;
+                var previewText = string.IsNullOrWhiteSpace(mail.Preview) ? "(İçerik yok)" : mail.Preview;
+
+                <li class="mail-item" data-id="@mail.MessageId" data-read="true">
+                    <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Taslağı seç"></label>
+
+                    @if (hasReceiver)
+                    {
+                        <span class="mail-avatar @MailViewHelper.AvatarClass(mail.PersonEmail)">@MailViewHelper.Initials(mail.PersonName)</span>
+                    }
+                    else
+                    {
+                        <span class="mail-avatar avatar-stone"><i class="bi bi-pencil"></i></span>
+                    }
+
+                    <span class="mail-sender" title="@mail.PersonEmail">
+                        @if (hasReceiver)
+                        {
+                            <span class="text-muted">Kime:</span> 
+                            @mail.PersonName
+                        }
+                        else
+                        {
+                            <span class="text-muted">Alıcı belirtilmedi</span>
+                        }
+                    </span>
+
+                    <a asp-controller="Message" asp-action="EditDraft" asp-route-id="@mail.MessageId" class="mail-body">
+                        <span class="mail-subject">@subjectText</span>
+                        <span class="mail-preview">@previewText</span>
+                    </a>
+
+                    <span class="mail-meta">
+                        <span class="mail-label label-other">Taslak</span>
+                        <time class="mail-date" datetime="@mail.SendDate.ToString("s")" title="Son düzenleme: @mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)">@MailViewHelper.FormatDate(mail.SendDate)</time>
+                    </span>
+                </li>
+            }
+        </ul>
+
+        <div class="mail-empty" id="mailEmpty" @(totalCount == 0 ? "" : "hidden")>
+            <i class="bi @Model.Icon"></i>
+            <strong>Taslak bulunamadı</strong>
+            @(totalCount == 0 ? Model.EmptyText : "Aramayla eşleşen bir taslak yok.")
+        </div>
+
+        <div class="inbox-footer">
+            <span>Bu klasörde <span id="footerTotal">@totalCount</span> taslak bulunuyor.</span>
+        </div>
+    </section>
+</main>

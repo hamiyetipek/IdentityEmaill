@@ -1,0 +1,30 @@
+﻿@model ConfirmEmailViewModel
+@{
+    ViewData["Title"] = "E-postanızı Doğrulayın";
+    ViewData["Subtitle"] = Model.Email + " adresine 6 haneli bir doğrulama kodu gönderdik.";
+    Layout = "_AuthLayout";
+}
+
+<form asp-action="ConfirmEmail" method="post">
+    <input type="hidden" asp-for="Email" />
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div class="mb-4">
+        <label asp-for="Code" class="form-label">Doğrulama kodu</label>
+        <input asp-for="Code" class="form-control code-input" inputmode="numeric"
+               maxlength="6" autocomplete="one-time-code" placeholder="000000" autofocus />
+        <span asp-validation-for="Code" class="field-error"></span>
+    </div>
+
+    <button type="submit" class="btn-primary-app">
+        <i class="bi bi-shield-check"></i>Doğrula
+    </button>
+</form>
+
+<form asp-action="ResendCode" method="post" class="auth-switch">
+    <input type="hidden" name="email" value="@Model.Email" />
+    Kod gelmedi mi?
+    <button type="submit" class="link-button">Yeniden gönder</button>
+</form>
+
+<p class="auth-switch mt-2">Kod 10 dakika geçerlidir. Spam klasörünü de kontrol edin.</p>

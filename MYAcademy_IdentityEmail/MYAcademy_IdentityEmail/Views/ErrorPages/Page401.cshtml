@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Giriş Gerekli";
+    ViewData["ErrorCode"] = "401";
+    ViewData["ErrorIcon"] = "bi-lock";
+    ViewData["ErrorTitle"] = "Giriş yapmanız gerekiyor";
+    ViewData["ErrorText"] = "Bu sayfayı görüntülemek için hesabınıza giriş yapmalısınız. Oturumunuz sona ermiş olabilir.";
+    Layout = "_ErrorLayout";
+}
+
+@section Actions {
+    <a asp-controller="Login" asp-action="SignIn" class="btn-primary-app">
+        <i class="bi bi-box-arrow-in-right"></i>
+        Giriş Yap
+    </a>
+    <a asp-controller="Register" asp-action="SignUp" class="btn-outline-app">
+        <i class="bi bi-person-plus"></i>
+        Hesap Oluştur
+    </a>
+}

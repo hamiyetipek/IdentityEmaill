@@ -1,0 +1,127 @@
+﻿@using System.Globalization
+@using MYAcademy_IdentityEmail.Helpers
+@using MYAcademy_IdentityEmail.Models
+@model List<MessageListItemViewModel>
+
+@{
+    ViewData["Title"] = "Giden Kutusu";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var totalCount = Model.Count;
+    // Gönderilen mesajlarda "okunmamış" = alıcı henüz açmamış
+    var unreadCount = Model.Count(x => !x.IsRead);
+}
+
+<main class="inbox-container">
+
+    @if (TempData["Success"] is string successMessage)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-check-circle"></i>
+            <span>@successMessage</span>
+        </div>
+    }
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">
+                Giden Kutusu
+                <span class="inbox-stat"><span id="totalCount">@totalCount</span> mesaj</span>
+                <span class="inbox-stat is-unread"><span id="unreadCount">@unreadCount</span> henüz okunmadı</span>
+            </h1>
+            <p class="inbox-subtitle">Gönderdiğiniz mesajları görüntüleyin ve yönetin.</p>
+        </div>
+    </div>
+
+    <div class="inbox-filter-bar">
+        <div class="inbox-filters" role="tablist">
+            <button type="button" class="inbox-filter active" data-filter="all">
+                Tümü <span class="filter-count" data-count="all">@totalCount</span>
+            </button>
+            <button type="button" class="inbox-filter" data-filter="unread">
+                Okunmayanlar <span class="filter-count" data-count="unread">@unreadCount</span>
+            </button>
+        </div>
+
+        <form asp-action="Sendbox" method="get" class="inbox-search" role="search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="inboxSearch" name="q" value="@(ViewData["Query"])"
+                   placeholder="Alıcı, konu veya içerikte ara (Enter)" aria-label="Giden kutusunda ara">
+        </form>
+    </div>
+
+    <section class="inbox-panel">
+
+        <div class="inbox-toolbar" id="inboxToolbar">
+            <input class="form-check-input" type="checkbox" id="selectAll" data-bs-toggle="tooltip" data-bs-title="Tümünü seç" aria-label="Tümünü seç">
+
+            <span class="toolbar-divider"></span>
+
+            <button type="button" class="icon-btn bulk-action" data-bs-toggle="tooltip" data-bs-title="Çöp kutusuna taşı" aria-label="Çöp kutusuna taşı"
+                    data-bulk-url="@Url.Action("Delete", "Message")" data-bulk-fields='{"box":"sendbox"}'
+                    data-bulk-confirm="Seçili {n} mesaj çöp kutusuna taşınacak." data-bulk-confirm-button="Çöp kutusuna taşı">
+                <i class="bi bi-trash3"></i>
+            </button>
+
+            <span class="toolbar-divider"></span>
+
+            <a asp-action="Sendbox" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Yenile" aria-label="Yenile">
+                <i class="bi bi-arrow-clockwise"></i>
+            </a>
+
+            <span class="selection-info" id="selectionInfo"></span>
+
+            <div class="toolbar-pagination">
+                <span>@(totalCount == 0 ? "0" : $"1–{totalCount}") / @totalCount</span>
+                <button type="button" class="icon-btn" disabled aria-label="Önceki sayfa"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="icon-btn" disabled aria-label="Sonraki sayfa"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <ul class="mail-list" id="mailList">
+            @foreach (var mail in Model)
+            {
+                @* data-read burada alıcının okuyup okumadığını gösterir; "Okunmayanlar" filtresi buna göre çalışır *@
+                <li class="mail-item" data-id="@mail.MessageId" data-read="@(mail.IsRead ? "true" : "false")" data-starred="@(mail.IsStarred ? "true" : "false")">
+                    <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
+                    <form asp-action="ToggleStar" asp-route-id="@mail.MessageId" method="post" class="mail-star-form">
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button type="submit" class="mail-star" aria-label="Yıldızı değiştir"><i class="bi @(mail.IsStarred ? "bi-star-fill" : "bi-star")"></i></button>
+                    </form>
+                    <span class="mail-avatar @MailViewHelper.AvatarClass(mail.PersonEmail)">@MailViewHelper.Initials(mail.PersonName)</span>
+                    <span class="mail-sender" title="@mail.PersonEmail"><span class="text-muted">Kime:</span> @mail.PersonName</span>
+                    <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="mail-body">
+                        <span class="mail-subject">@mail.Subject</span>
+                        <span class="mail-preview">@mail.Preview</span>
+                    </a>
+                    <span class="mail-meta">
+                        @if (!string.IsNullOrEmpty(mail.CategoryName))
+                        {
+                            <span class="mail-label @MailViewHelper.LabelClass(mail.CategoryName)">@mail.CategoryName</span>
+                        }
+                        @if (mail.IsRead)
+                        {
+                            <i class="bi bi-check2-all text-primary" data-bs-toggle="tooltip" data-bs-title="Alıcı okudu" aria-label="Alıcı okudu"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-check2 text-muted" data-bs-toggle="tooltip" data-bs-title="Henüz okunmadı" aria-label="Henüz okunmadı"></i>
+                        }
+                        <time class="mail-date" datetime="@mail.SendDate.ToString("s")" title="@mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)">@MailViewHelper.FormatDate(mail.SendDate)</time>
+                    </span>
+                </li>
+            }
+        </ul>
+
+        <div class="mail-empty" id="mailEmpty" @(totalCount == 0 ? "" : "hidden")>
+            <i class="bi bi-send"></i>
+            <strong>Mesaj bulunamadı</strong>
+            @(totalCount == 0 ? "Henüz gönderilmiş bir mesajınız yok." : "Seçili filtre veya aramayla eşleşen bir mesaj yok.")
+        </div>
+
+        <div class="inbox-footer">
+            <span>Bu klasörde <span id="footerTotal">@totalCount</span> mesaj bulunuyor.</span>
+        </div>
+    </section>
+</main>

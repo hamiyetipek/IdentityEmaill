@@ -1,0 +1,128 @@
+﻿@using System.Globalization
+@using MYAcademy_IdentityEmail.Helpers
+@using MYAcademy_IdentityEmail.Models
+@model MessageListPageViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var totalCount = Model.Items.Count;
+}
+
+<style>
+    .btn-empty-trash {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: #9E4638;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+        .btn-empty-trash:hover {
+            background: #FBEFEC;
+        }
+</style>
+
+<main class="inbox-container">
+
+    @if (TempData["Success"] is string successMessage)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-check-circle"></i>
+            <span>@successMessage</span>
+        </div>
+    }
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">
+                @Model.Title
+                <span class="inbox-stat"><span id="totalCount">@totalCount</span> mesaj</span>
+            </h1>
+            <p class="inbox-subtitle">@Model.Subtitle</p>
+        </div>
+    </div>
+
+    <div class="inbox-filter-bar">
+        <div class="inbox-filters"></div>
+        <div class="inbox-search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="inboxSearch" placeholder="Kişi, konu veya içerikte ara" aria-label="Çöp kutusunda ara">
+        </div>
+    </div>
+
+    <section class="inbox-panel">
+
+        <div class="inbox-toolbar" id="inboxToolbar">
+            <input class="form-check-input" type="checkbox" id="selectAll" data-bs-toggle="tooltip" data-bs-title="Tümünü seç" aria-label="Tümünü seç">
+
+            <span class="toolbar-divider"></span>
+
+            <button type="button" class="icon-btn bulk-action" data-bs-toggle="tooltip" data-bs-title="Geri yükle" aria-label="Geri yükle"
+                    data-bulk-url="@Url.Action("RestoreMessages", "Message")">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+            <button type="button" class="icon-btn bulk-action" data-bs-toggle="tooltip" data-bs-title="Kalıcı olarak sil" aria-label="Kalıcı olarak sil"
+                    data-bulk-url="@Url.Action("DeletePermanently", "Message")"
+                    data-bulk-confirm="Seçili {n} mesaj kalıcı olarak silinecek. Bu işlem geri alınamaz."
+                    data-bulk-confirm-button="Kalıcı olarak sil">
+                <i class="bi bi-x-octagon"></i>
+            </button>
+
+            <span class="selection-info" id="selectionInfo"></span>
+
+            @if (totalCount > 0)
+            {
+                <button type="button" class="btn-empty-trash ms-auto"
+                        data-bulk-url="@Url.Action("EmptyTrash", "Message")" data-bulk-all="true"
+                        data-bulk-confirm="Çöp kutusundaki tüm mesajlar kalıcı olarak silinecek. Bu işlem geri alınamaz."
+                        data-bulk-confirm-button="Çöp kutusunu boşalt">
+                    <i class="bi bi-trash3"></i>Çöp kutusunu boşalt
+                </button>
+            }
+        </div>
+
+        <ul class="mail-list" id="mailList">
+            @foreach (var mail in Model.Items)
+            {
+                <li class="mail-item" data-id="@mail.MessageId" data-read="true">
+                    <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
+                    <span class="mail-avatar @MailViewHelper.AvatarClass(mail.PersonEmail)">@MailViewHelper.Initials(mail.PersonName)</span>
+                    <span class="mail-sender" title="@mail.PersonEmail">
+                        @if (mail.IsSent)
+                        {
+                            <span class="text-muted">Kime:</span>
+                        }
+                        @mail.PersonName
+                    </span>
+                    <div class="mail-body">
+                        <span class="mail-subject">@mail.Subject</span>
+                        <span class="mail-preview">@mail.Preview</span>
+                    </div>
+                    <span class="mail-meta">
+                        <span class="mail-label label-other">@(mail.IsSent ? "Giden" : "Gelen")</span>
+                        <time class="mail-date" datetime="@mail.SendDate.ToString("s")" title="@mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)">@MailViewHelper.FormatDate(mail.SendDate)</time>
+                    </span>
+                </li>
+            }
+        </ul>
+
+        <div class="mail-empty" id="mailEmpty" @(totalCount == 0 ? "" : "hidden")>
+            <i class="bi @Model.Icon"></i>
+            <strong>Mesaj bulunamadı</strong>
+            @(totalCount == 0 ? Model.EmptyText : "Aramayla eşleşen bir mesaj yok.")
+        </div>
+
+        <div class="inbox-footer">
+            <span>Çöp kutusunda <span id="footerTotal">@totalCount</span> mesaj bulunuyor.</span>
+        </div>
+    </section>
+</main>

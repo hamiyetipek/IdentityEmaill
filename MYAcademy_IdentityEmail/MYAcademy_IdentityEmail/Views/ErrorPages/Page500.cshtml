@@ -1,0 +1,24 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Sunucu Hatası";
+    ViewData["ErrorCode"] = "500";
+    ViewData["ErrorIcon"] = "bi-exclamation-triangle";
+    ViewData["ErrorTitle"] = "Bir şeyler ters gitti";
+    ViewData["ErrorText"] = "Sunucuda beklenmeyen bir hata oluştu. Lütfen sayfayı yenileyin ya da birkaç dakika sonra tekrar deneyin.";
+    if (Model != null && Model.ShowRequestId)
+    {
+        ViewData["ErrorDetail"] = "Destek için hata kodu: " + Model.RequestId;
+    }
+    Layout = "_ErrorLayout";
+}
+
+@section Actions {
+    <button type="button" class="btn-primary-app" onclick="window.location.reload()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Sayfayı Yenile
+    </button>
+    <a asp-controller="Home" asp-action="Index" class="btn-outline-app">
+        <i class="bi bi-house"></i>
+        Ana Sayfaya Git
+    </a>
+}

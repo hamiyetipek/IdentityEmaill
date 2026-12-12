@@ -1,0 +1,357 @@
+﻿@using System.Globalization
+@using MYAcademy_IdentityEmail.Helpers
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var weekReceived = Model.ReceivedSeries.Sum();
+    var weekSent = Model.SentSeries.Sum();
+
+    var cards = new[]
+    {
+        (Label: "Gelen", Value: Model.InboxCount, Icon: "bi-inbox", Tone: "tone-sage", Controller: "Message", Action: "Inbox"),
+        (Label: "Gönderilen", Value: Model.SentCount, Icon: "bi-send", Tone: "tone-mist", Controller: "Message", Action: "Sendbox"),
+        (Label: "Okunmamış", Value: Model.UnreadCount, Icon: "bi-envelope", Tone: "tone-peach", Controller: "Message", Action: "Inbox"),
+        (Label: "Yıldızlı", Value: Model.StarredCount, Icon: "bi-star", Tone: "tone-sand", Controller: "Message", Action: "Starred"),
+        (Label: "Taslak", Value: Model.DraftCount, Icon: "bi-file-earmark-text", Tone: "tone-stone", Controller: "Message", Action: "Drafts"),
+        (Label: "Silinen", Value: Model.TrashCount, Icon: "bi-trash3", Tone: "tone-rose", Controller: "Message", Action: "Trash")
+    };
+}
+
+<style>
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        transition: border-color .15s;
+    }
+
+        .stat-card:hover {
+            border-color: var(--sage);
+            color: var(--text);
+        }
+
+    .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        font-size: 19px;
+    }
+
+        .stat-icon.tone-sage {
+            background: var(--sage-soft);
+            color: var(--sage-strong);
+        }
+
+        .stat-icon.tone-peach {
+            background: var(--peach-soft);
+            color: var(--peach-strong);
+        }
+
+        .stat-icon.tone-sand {
+            background: #F3E8C9;
+            color: #866A22;
+        }
+
+        .stat-icon.tone-mist {
+            background: #DFE7EA;
+            color: #4B6672;
+        }
+
+        .stat-icon.tone-rose {
+            background: #F5DCD6;
+            color: #9E4638;
+        }
+
+        .stat-icon.tone-stone {
+            background: #E9E5DD;
+            color: #625D53;
+        }
+
+    .stat-value {
+        display: block;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+        display: block;
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .dash-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .dash-card {
+        padding: 20px 22px;
+    }
+
+        .dash-card h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+    .dash-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .dash-hint {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .dash-link {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--sage-strong);
+    }
+
+        .dash-link:hover {
+            color: var(--sage-hover);
+            text-decoration: underline;
+        }
+
+    .chart-wrap {
+        position: relative;
+        height: 300px;
+    }
+
+    .recent-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .recent-list a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-soft);
+            color: var(--text-2);
+        }
+
+        .recent-list li:last-child a {
+            border-bottom: 0;
+        }
+
+        .recent-list a:hover .recent-subject {
+            color: var(--sage-strong);
+        }
+
+    .recent-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .recent-sender, .recent-subject {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .recent-sender {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .recent-subject {
+        font-size: 14px;
+    }
+
+    .recent-item.is-unread .recent-subject,
+    .recent-item.is-unread .recent-sender {
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .recent-date {
+        font-size: 12px;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    @@media (max-width: 991.98px) {
+        .dash-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="inbox-container">
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">Dashboard</h1>
+            <p class="inbox-subtitle">Hoş geldiniz @Model.FullName, işte hesabınızın güncel özeti.</p>
+        </div>
+        <a asp-controller="Message" asp-action="CreateMessage" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-pencil-square me-1"></i>Yeni Mesaj
+        </a>
+    </div>
+
+    <!-- Sayı kartları -->
+    <div class="stat-grid">
+        @foreach (var card in cards)
+        {
+            <a asp-controller="@card.Controller" asp-action="@card.Action" class="stat-card">
+                <span class="stat-icon @card.Tone"><i class="bi @card.Icon"></i></span>
+                <span>
+                    <span class="stat-value">@card.Value</span>
+                    <span class="stat-label">@card.Label</span>
+                </span>
+            </a>
+        }
+    </div>
+
+    <div class="dash-grid">
+
+        <!-- Son 7 günlük trafik -->
+        <section class="inbox-panel dash-card">
+            <div class="dash-card-head">
+                <div>
+                    <h2>Mesaj trafiği</h2>
+                    <p class="dash-hint">Son 7 gün: @weekReceived gelen, @weekSent giden mesaj</p>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="trafficChart" aria-label="Son 7 günlük mesaj trafiği grafiği" role="img"></canvas>
+            </div>
+        </section>
+
+        <!-- Son gelen mesajlar -->
+        <section class="inbox-panel dash-card">
+            <div class="dash-card-head">
+                <div>
+                    <h2>Son gelen mesajlar</h2>
+                    <p class="dash-hint">En yeni 5 mesaj</p>
+                </div>
+                <a asp-controller="Message" asp-action="Inbox" class="dash-link">Tümü</a>
+            </div>
+
+            @if (Model.RecentMessages.Count == 0)
+            {
+                <div class="mail-empty" style="padding: 32px 0;">
+                    <i class="bi bi-inbox"></i>
+                    <strong>Henüz mesaj yok</strong>
+                    Gelen kutunuz boş.
+                </div>
+            }
+            else
+            {
+                <ul class="recent-list">
+                    @foreach (var mail in Model.RecentMessages)
+                    {
+                        <li class="recent-item @(mail.IsRead ? "" : "is-unread")">
+                            <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId">
+                                <span class="mail-avatar @MailViewHelper.AvatarClass(mail.PersonEmail)">@MailViewHelper.Initials(mail.PersonName)</span>
+                                <span class="recent-text">
+                                    <span class="recent-sender">@mail.PersonName</span>
+                                    <span class="recent-subject">@mail.Subject</span>
+                                </span>
+                                <span class="recent-date" title="@mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)">@MailViewHelper.FormatDate(mail.SendDate)</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const canvas = document.getElementById('trafficChart');
+        if (!canvas) return;
+
+        if (!window.Chart) {
+            canvas.parentElement.innerHTML =
+                '<div class="mail-empty"><i class="bi bi-bar-chart"></i><strong>Grafik yüklenemedi</strong>İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>';
+            return;
+        }
+
+        Chart.defaults.font.family = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+        Chart.defaults.color = '#8A857B';
+
+        const labels = @Json.Serialize(Model.ChartLabels);
+        const received = @Json.Serialize(Model.ReceivedSeries);
+        const sent = @Json.Serialize(Model.SentSeries);
+
+        new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Gelen',
+                        data: received,
+                        borderColor: '#4D7A5B',
+                        backgroundColor: 'rgba(77, 122, 91, 0.12)',
+                        pointBackgroundColor: '#4D7A5B',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    },
+                    {
+                        label: 'Giden',
+                        data: sent,
+                        borderColor: '#D69469',
+                        backgroundColor: 'rgba(214, 148, 105, 0.12)',
+                        pointBackgroundColor: '#D69469',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEEAE2' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    })();
+</script>

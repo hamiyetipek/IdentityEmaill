@@ -1,0 +1,56 @@
+﻿@model UserRegisterViewModel
+@{
+    ViewData["Title"] = "Hesap Oluştur";
+    ViewData["Subtitle"] = "Postane'ye katılmak için bilgilerinizi girin.";
+    Layout = "_AuthLayout";
+}
+
+<form asp-action="SignUp" method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6">
+            <label asp-for="Name" class="form-label">Ad</label>
+            <input asp-for="Name" class="form-control" autofocus />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+        <div class="col-6">
+            <label asp-for="Surname" class="form-label">Soyad</label>
+            <input asp-for="Surname" class="form-control" />
+            <span asp-validation-for="Surname" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label">Kullanıcı adı</label>
+        <input asp-for="Username" class="form-control" autocomplete="username" />
+        <span asp-validation-for="Username" class="field-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">E-posta adresi</label>
+        <input asp-for="Email" type="email" class="form-control" placeholder="ornek@mail.com" autocomplete="email" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">Şifre</label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+        <div class="form-text">En az 6 karakter; bir büyük harf, bir küçük harf ve bir rakam içermeli.</div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="ConfirmPassword" class="form-label">Şifre tekrar</label>
+        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+    </div>
+
+    <button type="submit" class="btn-primary-app">
+        <i class="bi bi-person-plus"></i>Hesap Oluştur
+    </button>
+</form>
+
+<p class="auth-switch">
+    Zaten hesabınız var mı? <a asp-controller="Login" asp-action="SignIn">Giriş yapın</a>
+</p>

@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Hamiyet\\Desktop\\Yeni klas\u00F6r (2)\\MYAcademy_IdentityEmail\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{F5280B1C-3B64-409A-89A7-05914A719A7F}|MYAcademy_IdentityEmail\\MYAcademy_IdentityEmail.csproj|c:\\users\\hamiyet\\desktop\\yeni klas\u00F6r (2)\\myacademy_identityemail\\myacademy_identityemail\\views\\login\\signin.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{F5280B1C-3B64-409A-89A7-05914A719A7F}|MYAcademy_IdentityEmail\\MYAcademy_IdentityEmail.csproj|solutionrelative:myacademy_identityemail\\views\\login\\signin.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{244df7ea-d757-4b52-b92c-efd2d3402c91}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{e506b91c-c606-466a-90a9-123d1d1e12b3}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "SignIn.cshtml",
+              "DocumentMoniker": "C:\\Users\\Hamiyet\\Desktop\\Yeni klas\u00F6r (2)\\MYAcademy_IdentityEmail\\MYAcademy_IdentityEmail\\Views\\Login\\SignIn.cshtml",
+              "RelativeDocumentMoniker": "MYAcademy_IdentityEmail\\Views\\Login\\SignIn.cshtml",
+              "ToolTip": "C:\\Users\\Hamiyet\\Desktop\\Yeni klas\u00F6r (2)\\MYAcademy_IdentityEmail\\MYAcademy_IdentityEmail\\Views\\Login\\SignIn.cshtml",
+              "RelativeToolTip": "MYAcademy_IdentityEmail\\Views\\Login\\SignIn.cshtml",
+              "ViewState": "AgIAAIoAAAAAAAAAAAA4wMAAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-09T14:18:57.917Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

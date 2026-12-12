@@ -1,0 +1,170 @@
+﻿<form id="bulkForm" method="post" asp-antiforgery="true" class="d-none"></form>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Emin misiniz?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body" id="confirmModalText"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-app btn-app-light" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-app btn-app-danger" id="confirmModalButton">Onayla</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        .forEach(el => bootstrap.Tooltip.getOrCreateInstance(el));
+
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    sidebarToggle?.addEventListener('click', function () {
+        if (window.innerWidth < 992) {
+            document.body.classList.toggle('sidebar-open');      // mobil
+        } else {
+            document.body.classList.toggle('sidebar-collapsed'); // masaüstü
+        }
+    });
+
+    sidebarBackdrop?.addEventListener('click', function () {
+        document.body.classList.remove('sidebar-open');
+    });
+
+ 
+    const confirmModalEl = document.getElementById('confirmModal');
+    const confirmModal = confirmModalEl ? bootstrap.Modal.getOrCreateInstance(confirmModalEl) : null;
+    let confirmCallback = null;
+
+    function askConfirm(message, buttonText, callback) {
+        document.getElementById('confirmModalText').textContent = message;
+        document.getElementById('confirmModalButton').textContent = buttonText;
+        confirmCallback = callback;
+        confirmModal.show();
+    }
+
+    document.getElementById('confirmModalButton')?.addEventListener('click', function () {
+        confirmModal.hide();
+        if (confirmCallback) confirmCallback();
+    });
+
+  
+    function submitBulk(url, fields, ids) {
+        const form = document.getElementById('bulkForm');
+        form.action = url;
+        form.querySelectorAll('input[data-bulk]').forEach(i => i.remove());
+
+        const add = (name, value) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            input.dataset.bulk = '1';
+            form.appendChild(input);
+        };
+
+        ids.forEach(id => add('ids', id));
+        Object.entries(fields).forEach(([key, value]) => add(key, value));
+        add('returnUrl', window.location.pathname + window.location.search);
+        form.submit();
+    }
+
+
+    const mailList = document.getElementById('mailList');
+
+    if (mailList) {
+        const selectAll     = document.getElementById('selectAll');
+        const inboxSearch   = document.getElementById('inboxSearch');
+        const inboxToolbar  = document.getElementById('inboxToolbar');
+        const selectionInfo = document.getElementById('selectionInfo');
+        const mailEmpty     = document.getElementById('mailEmpty');
+        let activeFilter = 'all';
+
+        const getAllMails      = () => Array.from(mailList.querySelectorAll('.mail-item'));
+        const getVisibleMails  = () => getAllMails().filter(m => !m.hidden);
+        const getSelectedMails = () => getAllMails().filter(m => m.querySelector('.mail-check').checked);
+
+        function updateSelection() {
+            const visible = getVisibleMails();
+            const selected = getSelectedMails();
+
+            getAllMails().forEach(m => {
+                m.classList.toggle('is-selected', m.querySelector('.mail-check').checked);
+            });
+
+            const allVisibleSelected = visible.length > 0 &&
+                visible.every(m => m.querySelector('.mail-check').checked);
+
+            selectAll.checked = allVisibleSelected;
+            selectAll.indeterminate = selected.length > 0 && !allVisibleSelected;
+
+            inboxToolbar.classList.toggle('has-selection', selected.length > 0);
+            selectionInfo.textContent = selected.length > 0 ? selected.length + ' mesaj seçildi' : '';
+        }
+
+        function applyFilters() {
+            const term = inboxSearch.value.trim().toLocaleLowerCase('tr');
+            let visibleCount = 0;
+
+            getAllMails().forEach(function (mail) {
+                const matchesFilter = activeFilter === 'all' || mail.dataset.read === 'false';
+
+                const text = (
+                    mail.querySelector('.mail-sender').textContent + ' ' +
+                    mail.querySelector('.mail-subject').textContent + ' ' +
+                    mail.querySelector('.mail-preview').textContent
+                ).toLocaleLowerCase('tr');
+
+                mail.hidden = !(matchesFilter && text.includes(term));
+                if (!mail.hidden) visibleCount++;
+            });
+
+            mailEmpty.hidden = visibleCount > 0;
+            updateSelection();
+        }
+
+        document.querySelectorAll('.inbox-filter').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.querySelectorAll('.inbox-filter').forEach(b => b.classList.remove('active'));
+                button.classList.add('active');
+                activeFilter = button.dataset.filter;
+                applyFilters();
+            });
+        });
+
+        inboxSearch.addEventListener('input', applyFilters);
+
+        selectAll.addEventListener('change', function () {
+            getVisibleMails().forEach(m => m.querySelector('.mail-check').checked = selectAll.checked);
+            updateSelection();
+        });
+
+        mailList.addEventListener('change', function (event) {
+            if (event.target.classList.contains('mail-check')) updateSelection();
+        });
+
+   
+        document.querySelectorAll('[data-bulk-url]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const ids = getSelectedMails().map(m => m.dataset.id);
+                if (ids.length === 0 && !button.dataset.bulkAll) return;
+
+                const fields = button.dataset.bulkFields ? JSON.parse(button.dataset.bulkFields) : {};
+                const run = () => submitBulk(button.dataset.bulkUrl, fields, ids);
+
+                if (button.dataset.bulkConfirm) {
+                    const message = button.dataset.bulkConfirm.replace('{n}', ids.length);
+                    askConfirm(message, button.dataset.bulkConfirmButton || 'Onayla', run);
+                } else {
+                    run();
+                }
+            });
+        });
+    }
+</script>
